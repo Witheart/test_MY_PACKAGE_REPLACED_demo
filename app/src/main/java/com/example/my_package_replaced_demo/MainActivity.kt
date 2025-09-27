@@ -8,7 +8,7 @@ import android.os.Bundle
 import android.util.Log
 import android.widget.Toast
 
-class MainActivity : Activity() {  // 使用普通的 Activity 而不是 AppCompatActivity
+class MainActivity : Activity() {
 
     private val packageReplacedReceiver = object : BroadcastReceiver() {
         override fun onReceive(context: Context, intent: Intent) {}
@@ -16,30 +16,17 @@ class MainActivity : Activity() {  // 使用普通的 Activity 而不是 AppComp
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
-        // 你可以 setContentView(...) 如果需要 UI
         val prefs = getSharedPreferences("broadcast_test", Context.MODE_PRIVATE)
-        val ts = prefs.getLong("my_package_replaced_time", 0L)
-        if (ts > 0L) {
-            val msg = "检测到 MY_PACKAGE_REPLACED，时间=${java.util.Date(ts)}"
+        val ts = prefs.getLong("my_package_replaced_time", 0L) // 获取上次接收到广播的时间，获取不到则时间置0
+        if (ts > 0L) { // 时间大于0，说明接收到了
+            val msg = "检测到 MY_PACKAGE_REPLACED，应用进行了更新！时间=${java.util.Date(ts)}"
             Toast.makeText(this, msg, Toast.LENGTH_LONG).show()
             Log.d("MainActivity", msg)
-            // 如果你想只检测一次，可在读取后清掉
-            // prefs.edit().remove("my_package_replaced_time").apply()
+             prefs.edit().remove("my_package_replaced_time").apply() // 清除保存的时间戳，确保更新提示只在更新后出现一次
         } else {
+            val msg = "未检测到 MY_PACKAGE_REPLACED，应用没有更新"
+            Toast.makeText(this, msg, Toast.LENGTH_LONG).show()
             Log.d("MainActivity", "尚未检测到 MY_PACKAGE_REPLACED")
-        }
-    }
-
-    private fun checkBroadcastExistence() {
-        try {
-            val filter = IntentFilter("android.intent.action.MY_PACKAGE_REPLACED")
-            registerReceiver(packageReplacedReceiver, filter)
-            unregisterReceiver(packageReplacedReceiver)
-            Toast.makeText(this, "广播存在且可注册", Toast.LENGTH_LONG).show()
-            Log.d("BroadcastCheck", "验证成功")
-        } catch (e: Exception) {
-            Toast.makeText(this, "广播注册失败: ${e.message}", Toast.LENGTH_LONG).show()
-            Log.e("BroadcastCheck", "验证失败", e)
         }
     }
 }
