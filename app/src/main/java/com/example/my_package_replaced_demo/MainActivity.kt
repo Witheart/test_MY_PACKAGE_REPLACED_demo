@@ -16,7 +16,18 @@ class MainActivity : Activity() {  // 使用普通的 Activity 而不是 AppComp
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
-        checkBroadcastExistence()
+        // 你可以 setContentView(...) 如果需要 UI
+        val prefs = getSharedPreferences("broadcast_test", Context.MODE_PRIVATE)
+        val ts = prefs.getLong("my_package_replaced_time", 0L)
+        if (ts > 0L) {
+            val msg = "检测到 MY_PACKAGE_REPLACED，时间=${java.util.Date(ts)}"
+            Toast.makeText(this, msg, Toast.LENGTH_LONG).show()
+            Log.d("MainActivity", msg)
+            // 如果你想只检测一次，可在读取后清掉
+            // prefs.edit().remove("my_package_replaced_time").apply()
+        } else {
+            Log.d("MainActivity", "尚未检测到 MY_PACKAGE_REPLACED")
+        }
     }
 
     private fun checkBroadcastExistence() {
